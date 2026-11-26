@@ -4,118 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inteligentny licznik rowerowy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <style>
-  :root {
-    --bg: #eef3f5;
-    --ink: #14232b;
-    --muted: #51646e;
-    --line: #c9d6dc;
-    --accent: #0b6e8a;
-    --signal: #e8a100;
-    --panel: #ffffff;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1a20;
-      --ink: #e8f0f3;
-      --muted: #94a8b2;
-      --line: #263842;
-      --accent: #4fc0de;
-      --signal: #f2b92b;
-      --panel: #16252d;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Barlow", system-ui, sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.6;
-  }
-  main { max-width: 720px; margin: 0 auto; padding: 4rem 1.25rem 3rem; }
-  h1 {
-    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-    font-weight: 700;
-    font-size: clamp(2.6rem, 9vw, 4.4rem);
-    line-height: 1;
-    margin: 0 0 1rem;
-    letter-spacing: -0.01em;
-  }
-  h2 {
-    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-    font-weight: 600;
-    font-size: 1.6rem;
-    margin: 2.5rem 0 0.75rem;
-  }
-  p { margin: 0 0 1rem; max-width: 62ch; }
-  .lead { font-size: 1.2rem; color: var(--muted); }
-  .flow {
-    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
-    margin: 1rem 0 0; padding: 0; list-style: none;
-  }
-  .flow li {
-    background: var(--panel); border: 1px solid var(--line);
-    padding: 0.35rem 0.8rem; border-radius: 4px; font-weight: 500;
-  }
-  .flow li + li::before { content: ""; }
-  .arrow { color: var(--signal); font-weight: 700; }
-  ul.list { padding-left: 1.2rem; margin: 0; }
-  ul.list li { margin-bottom: 0.35rem; }
-  .status { border-left: 4px solid var(--signal); padding: 0.2rem 0 0.2rem 1rem; margin-top: 2rem; }
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+  .hero h1 { font-weight: 700; letter-spacing: -0.01em; }
+  .flow span { white-space: nowrap; }
+  #map-link { word-break: break-all; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Inteligentny licznik rowerowy</h1>
-  <p class="lead">Telemetria z roweru w chmurze: prędkość, dystans, temperatura i wibracje trafiają z czujnika przez telefon do bazy, a model AI rozpoznaje nawierzchnię.</p>
 
-  <div class="status">
-    <strong>Projekt w trakcie realizacji.</strong> Czujniki nie są jeszcze podłączone, więc dane na stronie pojawią się później.
+<nav class="navbar navbar-expand border-bottom">
+  <div class="container">
+    <span class="navbar-brand fw-bold">Licznik rowerowy</span>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <span id="user-label" class="small text-body-secondary d-none"></span>
+      <button id="logout-btn" class="btn btn-outline-secondary btn-sm d-none">Wyloguj</button>
+    </div>
   </div>
+</nav>
 
-  <h2>Jak to działa</h2>
-  <ul class="flow">
-    <li>Czujniki na rowerze</li>
-    <li class="arrow">&rarr;</li>
-    <li>ESP32</li>
-    <li class="arrow">&rarr;</li>
-    <li>Bluetooth</li>
-    <li class="arrow">&rarr;</li>
-    <li>Telefon</li>
-    <li class="arrow">&rarr;</li>
-    <li>Baza w internecie</li>
-    <li class="arrow">&rarr;</li>
-    <li>Dashboard i AI</li>
-  </ul>
+<main class="container py-4" style="max-width: 760px;">
 
-  <h2>Co będzie mierzone</h2>
-  <ul class="list">
-    <li>prędkość chwilowa, średnia i maksymalna oraz dystans sesji (czujnik Halla),</li>
-    <li>temperatura, wilgotność i ciśnienie powietrza (BME280),</li>
-    <li>przyspieszenia i wibracje (IMU),</li>
-    <li>stan baterii urządzenia,</li>
-    <li>trasa na mapie (GPS z telefonu).</li>
-  </ul>
+  <section class="hero mb-4">
+    <h1 class="display-5">Inteligentny licznik rowerowy</h1>
+    <p class="lead text-body-secondary">Telemetria z roweru w chmurze: prędkość, dystans i wysokość trafiają z czujników przez telefon do bazy, a model AI analizuje przejazdy.</p>
+    <div class="alert alert-warning py-2">Projekt w trakcie realizacji. Czujniki nie są jeszcze podłączone.</div>
+    <p class="flow small mb-0">
+      <span>Rower</span> &rarr; <span>Czujniki</span> &rarr; <span>ESP32</span> &rarr; <span>Bluetooth</span> &rarr; <span>Telefon</span> &rarr; <span>Baza</span> &rarr; <span>Dashboard i AI</span>
+    </p>
+  </section>
 
-  <h2>Analiza AI</h2>
-  <p>Na podstawie wibracji model ma rozpoznawać rodzaj nawierzchni, na przykład asfalt, kostkę lub szuter. Po każdej sesji powstanie też krótki raport tekstowy.</p>
+  <div id="config-warning" class="alert alert-danger d-none">
+    Brakuje kluczy Supabase. Uzupełnij <code>SUPABASE_URL</code> i <code>SUPABASE_ANON_KEY</code> na początku skryptu w pliku <code>index.html</code>.
+  </div>
+  <div id="msg" class="alert d-none" role="alert"></div>
 
-  <h2>Etapy</h2>
-  <ul class="list">
-    <li>Prototyp sprzętu z ESP32 i czujnikami: planowany</li>
-    <li>Przesyłanie danych przez Bluetooth do telefonu: planowane</li>
-    <li>Baza danych i serwer w internecie: w trakcie</li>
-    <li>Dashboard z wykresami i mapą: planowany</li>
-    <li>Moduł AI: planowany</li>
-  </ul>
+  <!-- 1. Logowanie i rejestracja -->
+  <section id="auth-section" class="card shadow-sm mb-4">
+    <div class="card-body">
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-login" type="button">Logowanie</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-register" type="button">Rejestracja</button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-login">
+          <form id="login-form" class="vstack gap-3">
+            <div><label class="form-label" for="login-email">E-mail</label>
+              <input id="login-email" type="email" class="form-control" autocomplete="email" required></div>
+            <div><label class="form-label" for="login-pass">Hasło</label>
+              <input id="login-pass" type="password" class="form-control" autocomplete="current-password" required></div>
+            <button class="btn btn-primary" type="submit">Zaloguj się</button>
+          </form>
+        </div>
+        <div class="tab-pane fade" id="tab-register">
+          <form id="register-form" class="vstack gap-3">
+            <div><label class="form-label" for="reg-email">E-mail</label>
+              <input id="reg-email" type="email" class="form-control" autocomplete="email" required></div>
+            <div><label class="form-label" for="reg-pass">Hasło (min. 6 znaków)</label>
+              <input id="reg-pass" type="password" class="form-control" minlength="6" autocomplete="new-password" required></div>
+            <div><label class="form-label" for="reg-pass2">Powtórz hasło</label>
+              <input id="reg-pass2" type="password" class="form-control" minlength="6" autocomplete="new-password" required></div>
+            <button class="btn btn-success" type="submit">Załóż konto</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <footer>Autor: Twoje Imię i Nazwisko &middot; Promotor: Imię i Nazwisko &middot; Uczelnia, kierunek, rok</footer>
+  <!-- 3. Geolokalizacja (tylko po zalogowaniu) -->
+  <section id="geo-section" class="card shadow-sm mb-4 d-none">
+    <div class="card-body">
+      <h2 class="h4">Lokalizacja</h2>
+      <p class="text-body-secondary">Przeglądarka zapyta o zgodę na dostęp do lokalizacji. Na telefonie włącz GPS, a na komputerze lokalizacja będzie mniej dokładna.</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button id="geo-once" class="btn btn-primary">Pobierz moją lokalizację</button>
+        <button id="geo-track" class="btn btn-outline-primary">Start śledzenia trasy</button>
+      </div>
+      <dl class="row mb-2">
+        <dt class="col-5 col-sm-4">Szerokość</dt><dd class="col-7 col-sm-8" id="geo-lat">-</dd>
+        <dt class="col-5 col-sm-4">Długość</dt><dd class="col-7 col-sm-8" id="geo-lon">-</dd>
+        <dt class="col-5 col-sm-4">Dokładność</dt><dd class="col-7 col-sm-8" id="geo-acc">-</dd>
+        <dt class="col-5 col-sm-4">Punkty trasy</dt><dd class="col-7 col-sm-8" id="geo-points">0</dd>
+        <dt class="col-5 col-sm-4">Dystans</dt><dd class="col-7 col-sm-8" id="geo-dist">0 m</dd>
+      </dl>
+      <a id="map-link" class="d-none" href="#" target="_blank" rel="noopener">Pokaż na mapie (OpenStreetMap)</a>
+    </div>
+  </section>
+
+  <footer class="border-top pt-3 text-body-secondary small">
+    Autor: Twoje Imię i Nazwisko &middot; Promotor: Imię i Nazwisko &middot; Uczelnia, kierunek, rok
+  </footer>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+  // ====== USTAWIENIA: wklej dane ze Supabase (Project Settings -> API) ======
+  const SUPABASE_URL = "WKLEJ_TUTAJ_URL_PROJEKTU";
+  const SUPABASE_ANON_KEY = "WKLEJ_TUTAJ_KLUCZ_ANON";
+  // Klucz "anon" jest publiczny. Nigdy nie wklejaj tu klucza "service_role".
+  // ==========================================================================
+
+  // Motyw jasny/ciemny zgodnie z ustawieniem systemu
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const applyTheme = () => document.documentElement.setAttribute("data-bs-theme", mq.matches ? "dark" : "light");
+  applyTheme(); mq.addEventListener("change", applyTheme);
+
+  const $ = (id) => document.getElementById(id);
+  const configured = !SUPABASE_URL.startsWith("WKLEJ") && !SUPABASE_ANON_KEY.startsWith("WKLEJ");
+  const client = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  if (!configured) $("config-warning").classList.remove("d-none");
+
+  function showMsg(text, type = "info") {
+    const el = $("msg");
+    el.className = "alert alert-" + type;
+    el.textContent = text;
+  }
+  function hideMsg() { $("msg").className = "alert d-none"; }
+
+  // ---------- 1. Logowanie / rejestracja ----------
+  function renderUser(user) {
+    const logged = !!user;
+    $("auth-section").classList.toggle("d-none", logged);
+    $("geo-section").classList.toggle("d-none", !logged);
+    $("logout-btn").classList.toggle("d-none", !logged);
+    $("user-label").classList.toggle("d-none", !logged);
+    $("user-label").textContent = logged ? user.email : "";
+  }
+
+  if (client) {
+    client.auth.getSession().then(({ data }) => renderUser(data.session ? data.session.user : null));
+    client.auth.onAuthStateChange((_event, session) => renderUser(session ? session.user : null));
+  }
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault(); hideMsg();
+    if (!client) return showMsg("Najpierw uzupełnij klucze Supabase.", "danger");
+    const { error } = await client.auth.signInWithPassword({
+      email: $("login-email").value.trim(),
+      password: $("login-pass").value
+    });
+    if (error) showMsg("Nie udało się zalogować: " + error.message, "danger");
+    else showMsg("Zalogowano.", "success");
+  });
+
+  $("register-form").addEventListener("submit", async (e) => {
+    e.preventDefault(); hideMsg();
+    if (!client) return showMsg("Najpierw uzupełnij klucze Supabase.", "danger");
+    if ($("reg-pass").value !== $("reg-pass2").value) return showMsg("Hasła nie są takie same.", "warning");
+    const { data, error } = await client.auth.signUp({
+      email: $("reg-email").value.trim(),
+      password: $("reg-pass").value
+    });
+    if (error) return showMsg("Nie udało się założyć konta: " + error.message, "danger");
+    if (data.session) showMsg("Konto założone, jesteś zalogowany.", "success");
+    else showMsg("Konto założone. Sprawdź e-mail i kliknij link potwierdzający, potem się zaloguj.", "success");
+  });
+
+  $("logout-btn").addEventListener("click", async () => {
+    if (client) await client.auth.signOut();
+    hideMsg();
+  });
+
+  // ---------- 3. Geolokalizacja ----------
+  let watchId = null, lastPoint = null, points = 0, dist = 0;
+
+  function haversine(a, b) {
+    const R = 6371000, rad = (x) => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function showPosition(pos, countPoint) {
+    const p = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    $("geo-lat").textContent = p.lat.toFixed(6);
+    $("geo-lon").textContent = p.lon.toFixed(6);
+    $("geo-acc").textContent = Math.round(pos.coords.accuracy) + " m";
+    const link = $("map-link");
+    link.href = "https://www.openstreetmap.org/?mlat=" + p.lat + "&mlon=" + p.lon + "#map=17/" + p.lat + "/" + p.lon;
+    link.classList.remove("d-none");
+    if (countPoint) {
+      points++;
+      if (lastPoint) {
+        const d = haversine(lastPoint, p);
+        if (d > 3) dist += d; // ignoruj szum GPS poniżej 3 m
+      }
+      lastPoint = p;
+      $("geo-points").textContent = points;
+      $("geo-dist").textContent = dist < 1000 ? Math.round(dist) + " m" : (dist / 1000).toFixed(2) + " km";
+    }
+  }
+
+  function geoError(err) {
+    const texts = {
+      1: "Brak zgody na lokalizację. Zezwól na nią w ustawieniach strony w przeglądarce (ikona kłódki przy adresie).",
+      2: "Nie udało się ustalić pozycji. Sprawdź, czy GPS lub lokalizacja są włączone.",
+      3: "Przekroczono czas oczekiwania na pozycję. Spróbuj jeszcze raz."
+    };
+    showMsg(texts[err.code] || "Błąd lokalizacji: " + err.message, "warning");
+  }
+
+  const geoOpts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
+
+  $("geo-once").addEventListener("click", () => {
+    hideMsg();
+    if (!("geolocation" in navigator)) return showMsg("Ta przeglądarka nie obsługuje geolokalizacji.", "danger");
+    navigator.geolocation.getCurrentPosition((pos) => showPosition(pos, false), geoError, geoOpts);
+  });
+
+  $("geo-track").addEventListener("click", () => {
+    hideMsg();
+    const btn = $("geo-track");
+    if (!("geolocation" in navigator)) return showMsg("Ta przeglądarka nie obsługuje geolokalizacji.", "danger");
+    if (watchId === null) {
+      points = 0; dist = 0; lastPoint = null;
+      watchId = navigator.geolocation.watchPosition((pos) => showPosition(pos, true), geoError, geoOpts);
+      btn.textContent = "Stop śledzenia";
+      btn.classList.replace("btn-outline-primary", "btn-danger");
+    } else {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      btn.textContent = "Start śledzenia trasy";
+      btn.classList.replace("btn-danger", "btn-outline-primary");
+    }
+  });
+</script>
 </body>
 </html>

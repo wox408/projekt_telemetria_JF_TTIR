@@ -49,8 +49,8 @@
       <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-login">
           <form id="login-form" class="vstack gap-3">
-            <div><label class="form-label" for="login-email">E-mail</label>
-              <input id="login-email" type="email" class="form-control" autocomplete="email" required></div>
+            <div><label class="form-label" for="login-email">Login</label>
+              <input id="login-email" type="text" class="form-control" autocomplete="username" required></div>
             <div><label class="form-label" for="login-pass">Hasło</label>
               <input id="login-pass" type="password" class="form-control" autocomplete="current-password" required></div>
             <button class="btn btn-primary" type="submit">Zaloguj się</button>
@@ -58,8 +58,8 @@
         </div>
         <div class="tab-pane fade" id="tab-register">
           <form id="register-form" class="vstack gap-3">
-            <div><label class="form-label" for="reg-email">E-mail</label>
-              <input id="reg-email" type="email" class="form-control" autocomplete="email" required></div>
+            <div><label class="form-label" for="reg-email">Login (3-20 znaków: litery, cyfry, _ lub -)</label>
+              <input id="reg-email" type="text" class="form-control" minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]{3,20}" autocomplete="username" required></div>
             <div><label class="form-label" for="reg-pass">Hasło (min. 6 znaków)</label>
               <input id="reg-pass" type="password" class="form-control" minlength="6" autocomplete="new-password" required></div>
             <div><label class="form-label" for="reg-pass2">Powtórz hasło</label>
@@ -110,6 +110,13 @@
   const applyTheme = () => document.documentElement.setAttribute("data-bs-theme", mq.matches ? "dark" : "light");
   applyTheme(); mq.addEventListener("change", applyTheme);
 
+  // Supabase wymaga adresu e-mail, więc z loginu robimy techniczny adres.
+  // Żadne e-maile nie są wysyłane (potwierdzanie e-maila musi być wyłączone w Supabase).
+  const LOGIN_DOMAIN = "licznik-rowerowy.app";
+  const toEmail = (login) => login.trim().toLowerCase() + "@" + LOGIN_DOMAIN;
+  const toLogin = (email) => (email || "").split("@")[0];
+  const validLogin = (l) => /^[A-Za-z0-9_-]{3,20}$/.test(l.trim());
+
   const $ = (id) => document.getElementById(id);
   const configured = !SUPABASE_URL.startsWith("WKLEJ") && !SUPABASE_ANON_KEY.startsWith("WKLEJ");
   const client = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -129,7 +136,7 @@
     $("geo-section").classList.toggle("d-none", !logged);
     $("logout-btn").classList.toggle("d-none", !logged);
     $("user-label").classList.toggle("d-none", !logged);
-    $("user-label").textContent = logged ? user.email : "";
+    $("user-label").textContent = logged ? toLogin(user.email) : "";
   }
 
   if (client) {
@@ -141,24 +148,25 @@
     e.preventDefault(); hideMsg();
     if (!client) return showMsg("Najpierw uzupełnij klucze Supabase.", "danger");
     const { error } = await client.auth.signInWithPassword({
-      email: $("login-email").value.trim(),
+      email: toEmail($("login-email").value),
       password: $("login-pass").value
     });
-    if (error) showMsg("Nie udało się zalogować: " + error.message, "danger");
+    if (error) showMsg(error.message === "Invalid login credentials" ? "Zły login lub hasło." : "Nie udało się zalogować: " + error.message, "danger");
     else showMsg("Zalogowano.", "success");
   });
 
   $("register-form").addEventListener("submit", async (e) => {
     e.preventDefault(); hideMsg();
     if (!client) return showMsg("Najpierw uzupełnij klucze Supabase.", "danger");
+    if (!validLogin($("reg-email").value)) return showMsg("Login może mieć 3-20 znaków: litery, cyfry, _ lub -.", "warning");
     if ($("reg-pass").value !== $("reg-pass2").value) return showMsg("Hasła nie są takie same.", "warning");
     const { data, error } = await client.auth.signUp({
-      email: $("reg-email").value.trim(),
+      email: toEmail($("reg-email").value),
       password: $("reg-pass").value
     });
-    if (error) return showMsg("Nie udało się założyć konta: " + error.message, "danger");
+    if (error) return showMsg(/already registered/i.test(error.message) ? "Taki login jest już zajęty." : "Nie udało się założyć konta: " + error.message, "danger");
     if (data.session) showMsg("Konto założone, jesteś zalogowany.", "success");
-    else showMsg("Konto założone. Sprawdź e-mail i kliknij link potwierdzający, potem się zaloguj.", "success");
+    else showMsg("Konto założone, ale Supabase wymaga potwierdzenia e-maila. Wyłącz „Confirm email” w ustawieniach Supabase (Authentication → Sign In / Providers → Email).", "warning");
   });
 
   $("logout-btn").addEventListener("click", async () => {
